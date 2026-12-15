@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>45號既有建物修繕工程 3D 施工說明示意（C_3.8）</title>
+<title>45號既有建物修繕工程 3D 施工說明示意（C_3.12）</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -25,11 +25,11 @@
   #hd h1{font-size:15px;margin:0 0 4px;line-height:1.3}
   #hd p{margin:2px 0;color:#52606d;font-size:12px}
 
-  #lay{top:66px;left:12px;padding:10px 14px;width:330px;max-height:calc(100vh - 124px);display:flex;flex-direction:column}
+  #lay{top:12px;left:12px;padding:10px 14px;width:330px;max-height:calc(100vh - 70px);display:flex;flex-direction:column}
   #lay.collapsed{display:none}
   #lay-bar{padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid #e4e7eb;flex:none}
   #lay-body{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-right:2px}
-  #btn-lay-show{top:66px;left:12px}
+  #btn-lay-show{top:12px;left:12px}
   #lay label{display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer;line-height:1.35}
   .sw{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.2);flex:none}
   .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -67,8 +67,8 @@
     #hd p{font-size:11px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #hd p.hd-sub2{display:none}
 
-    #btn-lay-show{top:calc(50px + env(safe-area-inset-top));left:8px;padding:8px 13px;font-size:13px}
-    #lay{top:calc(50px + env(safe-area-inset-top));left:8px;right:8px;width:auto;max-width:380px;max-height:calc(100dvh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:10px 12px;z-index:30}
+    #btn-lay-show{top:calc(8px + env(safe-area-inset-top));left:8px;padding:8px 13px;font-size:13px}
+    #lay{top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;width:auto;max-width:380px;max-height:calc(100dvh - 100px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:10px 12px;z-index:30}
     #lay label{margin:6px 0;font-size:13px}
     #lay input[type=checkbox]{width:18px;height:18px;flex:none}
     button{font-size:13px;padding:7px 10px;min-height:34px}
@@ -84,37 +84,40 @@
     #hint{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));transform:none;text-align:center;font-size:11px;padding:5px 8px;white-space:normal;opacity:.9}
     .alab{font-size:10.5px;max-width:170px;padding:2px 5px}
   }
+hr.sep{border:0;border-top:1px solid #c9cfd6;margin:10px 0 6px}
+#lay-body h3{margin:4px 0 4px;font-size:13px}
 </style>
 </head>
 <body>
 <div id="view"></div>
 <div id="labels"></div>
-<div id="hd" class="panel">
-  <h1 style="margin:0">45號既有建物修繕工程 3D 施工說明示意（C_3.8）</h1>
-</div>
 
-<button id="btn-lay-show" class="btn-fab" type="button" aria-controls="lay" aria-expanded="false">☰ 顯示操作</button>
+<button id="btn-lay-show" class="btn-fab" type="button" aria-controls="lay" aria-expanded="false">☰ 45號 3D 施工說明示意｜展開操作</button>
 
 <div id="lay" class="panel">
   <div id="lay-bar" class="panel-bar">
-    <span class="panel-bar-title">操作</span>
+    <span class="panel-bar-title" style="white-space:normal;line-height:1.35">45號既有建物修繕工程 3D 施工說明示意（C_3.12）<br><span style="font-weight:normal;font-size:12px;color:#52606d">操作</span></span>
     <div class="bar-actions">
       <button id="btn-lay-hide" class="btn-toggle" type="button">收折 ✕</button>
     </div>
   </div>
   <div id="lay-body">
-    <b>圖層</b><span style="font-size:11px;color:#7b8794">（依施工順序：1a 基礎及底板 → 1b 牆、樑與頂板 → 2 鋼構 → 3 金屬屋頂 → 4 木構 → 5 玻璃）</span>
+    <b>圖層</b>
     <div id="layers"></div>
-    <div style="margin-top:8px">金屬屋頂量體＋屋面底香杉板 不透明度 <input id="op" type="range" min="0" max="100" value="35"> <span id="opv">35%</span></div>
-    <div style="margin-top:4px">RC 構造不透明度 <input id="oprc" type="range" min="0" max="100" value="60"> <span id="oprcv">60%</span></div>
+    <h3>顯示開閉</h3>
     <div class="btns">
-      <button data-v="iso">等角</button><button data-v="s">南向</button><button data-v="n">北向（入口）</button>
-      <button data-v="e">東向</button><button data-v="w">西向（停車平台）</button><button data-v="gym">健身／三溫暖</button><button data-v="top">俯視</button><button data-v="in">屋內視角</button>
+      <button id="fdnOnly">只看基礎</button><button id="rcOnly">只看RC</button><button id="steelOnly">只看鋼構</button><button id="woodOnly">只看木構</button><button id="finish">完成樣貌</button><button id="all">全部顯示</button>
     </div>
+    <h3>透明度展示</h3>
+    <div style="margin-top:4px">屋頂板 <input id="op" type="range" min="0" max="100" value="35"> <span id="opv">35%</span></div>
+    <div style="margin-top:4px">RC構造 <input id="oprc" type="range" min="0" max="100" value="75"> <span id="oprcv">75%</span></div>
+    <h3>視角</h3>
     <div class="btns">
-      <button id="rcOnly">只看RC</button><button id="fdnOnly">只看基礎</button><button id="steelOnly">只看鋼構</button><button id="woodOnly">只看木構</button><button id="finish">完成樣貌</button><button id="all">全部顯示</button>
+      <button data-v="iso">西北等角</button><button data-v="s">南向</button><button data-v="n">北向</button>
+      <button data-v="e">東向</button><button data-v="w">西向</button><button data-v="top">俯視</button><button data-v="in">屋內視角</button>
     </div>
-    <h3>力學分析（依載重情境逐步）</h3>
+    <div class="btns" style="border-top:1px solid #e4e7eb;margin-top:12px;padding-top:8px"><button id="chkMode">結構設計檢核</button></div>
+    <h3 style="border-top:0;padding-top:0;margin-top:8px">力學分析（依載重情境逐步）</h3>
     <div class="btns" id="scn"></div>
     <ol id="steps"></ol>
     <div class="btns"><button id="prev">◀ 上一步</button><button id="next">下一步 ▶</button><button id="play">自動播放</button><button id="exit">結束</button></div>
@@ -162,20 +165,20 @@ const grid=new THREE.GridHelper(3000,30,0xc0c8d0,0xd8dee4); grid.position.set(60
 
 const LAYERS={
   grid:{name:'軸線、尺寸與高程標註',color:0xe53935,op:1},
-  exist:{name:'0. 既有擋土牆（示意，不在本工程）',color:0x8d8d8d,op:0.25},
-  road:{name:'0. 西側道路（依等高線：南端約 GL+360，北端約 GL+140）',color:0x5f6368,op:0.9},
-  rcF:{name:'1a. RC 板式基礎 t40（頂＝地坪結構完成；不設地樑、獨立基腳）',color:0xb7a993,op:0.85},
-  rcW:{name:'1b. RC 牆與頂板（無樑版：停車平台 t25、戶外簡支梯）',color:0xa89c8e,op:0.6},
-  ring:{name:'2. 鋼環樑 RB-R／RB-W（H200x200）、RB-E／HB-1（□200）＋錨栓',color:0x3b6ea8,op:1},
-  sb:{name:'2. 主斜樑 SB-1～10（SB-2～6 止於環樑）',color:0x2a9aa8,op:1},
-  purlin:{name:'2. 橫樑 C125（主屋頂，垂直屋面；軸8～東簷口雙C）',color:0xd9a521,op:1},
+  exist:{name:'0. 既有擋土牆',color:0x8d8d8d,op:0.25},
+  road:{name:'0. 西側道路',color:0x5f6368,op:0.9},
+  rcF:{name:'1a. RC 板式基礎 t40',color:0xb7a993,op:0.85},
+  rcW:{name:'1b. RC 牆與頂板',color:0xa89c8e,op:0.6},
+  ring:{name:'2. 鋼環樑 RB-R／RB-W、RB-E／HB-1＋錨栓',color:0x3b6ea8,op:1},
+  sb:{name:'2. 主斜樑 SB-1～10',color:0x2a9aa8,op:1},
+  purlin:{name:'2. 橫樑 C125',color:0xd9a521,op:1},
   brace:{name:'2. 端跨水平斜撐 BR R16',color:0xb0306a,op:1},
-  ent:{name:'2. 入口鋼構（藏於量體內）ER-R／ER／JR／VR／EP',color:0x5a9a4a,op:1},
-  roof:{name:'3. 金屬屋頂量體 20 cm（深灰）',color:0x3f3d3b,op:0.35},
-  clad:{name:'4. 花旗松包覆（主斜樑、環樑）',color:0xd29a5c,op:1},
-  ywood:{name:'4. Y型木構造型（純裝飾，不分擔結構）',color:0xc98b4e,op:1},
+  ent:{name:'2. 入口鋼構ER-R／ER／JR／VR／EP',color:0x5a9a4a,op:1},
+  roof:{name:'3. 金屬屋頂量體 20 cm',color:0x3f3d3b,op:0.35},
+  clad:{name:'4. 花旗松包覆',color:0xd29a5c,op:1},
+  ywood:{name:'4. Y型木構造型',color:0xc98b4e,op:1},
   ceil:{name:'4. 屋面底裝修板 香杉企口板 t12',color:0xe8cf9f,op:1},
-  glass:{name:'5. 門窗扇（水藍色示意：門、窗、落地窗、三角窗）',color:0x9fc5d6,op:0.45}
+  glass:{name:'5. 門窗扇',color:0x9fc5d6,op:0.45}
 };
 const groups={}, mats={};
 const lb=document.getElementById('layers');
@@ -267,10 +270,10 @@ const I={
   emb2:{tag:'接合',title:'ER-R 北端預埋鋼板 PL12x200x250＋4-φ16剪力釘',rows:[['位置','D線山牆頂、軸4'],['受力','ER-R 北端反力約2.0 t，風吸上拔另計'],['詳圖','D10']]},
   tie3:{tag:'接合',title:'ER-3 與 D線山牆頂繫結 2-M16 @90',rows:[['位置','D線山牆頂全長（ER-3 下方），軸4兩側各3處'],['目的','山牆面外檢核假設牆頂由屋頂側向支撐，以此繫結成立；兼承入口屋頂風吸上拔'],['構造','預埋 2-M16 錨栓＋楔形墊板，ER-3 下翼螺栓鎖接'],['待技師','間距與山牆北窗開口補強']]},
   ceil:{tag:'裝修',title:'屋面底裝修板 香杉企口板 t12',rows:[['主屋頂','位於橫樑下方（＝金屬屋頂量體底），被主斜樑包覆分割，每跨一片區，延伸至金屬屋頂邊緣（含簷口、山牆出挑）'],['入口屋頂','入口鋼構底整片連續，延伸至屋頂邊緣；與主屋頂板於谷線交接'],['構造','固定於橫樑（主屋頂）／入口鋼構下翼，以角材找平；屬裝修，自重已在靜載100內（實際約81＋約6）'],['介面','Y型木構頂面降至板底；主斜樑包覆側板與板材收邊']]},
-  slabE:{tag:'1a 底板',title:'玄關底板 GL+88 t20',rows:[['範圍','軸1～軸3、C～D（玄關）'],['說明','與客廳 GL+90 差 2 cm；與牆下地樑一體澆置']]},
+  slabE:{tag:'1a 板式基礎',title:'玄關板式基礎 GL+88 t40',rows:[['範圍','軸1～軸3、C～D（玄關）'],['說明','與客廳 GL+90 差 2 cm；高差處版緣下翻']]},
   step:{tag:'1a 底板',title:'室內階（客廳 +90 → +75 → +60 → 健身區 +45）',rows:[['位置','軸1 開口內側（距B軸68～245），經軸1開口下至健身區'],['說明','依建築高程設計']]},
-  slabG:{tag:'1a 底板',title:'健身區底板 GL+45 t20（設計完成面 GL+50）',rows:[['範圍','軸1 以西 x −415～−15、z −112～−985（約 4.0×8.7 m）'],['配筋（建議）','上下層 #4@20，與地樑一體']]},
-  slabS:{tag:'1a 底板',title:'三溫暖底板 GL+75 t20（SPA 完成面 GL+80）',rows:[['範圍','x −685～−15、z +330～−112（約 6.4×5.5 m，扣冷熱池）'],['配筋（建議）','上下層 #4@20；濕區另做防水']]},
+  slabG:{tag:'1a 板式基礎',title:'健身區板式基礎 GL+45 t40（設計完成面 GL+50）',rows:[['範圍','軸1 以西 x −415～−15、z −112～−985（約 4.0×8.7 m）'],['配筋（建議）','上下層 #4@20，與地樑一體']]},
+  slabS:{tag:'1a 板式基礎',title:'三溫暖板式基礎 GL+75 t40（SPA 完成面 GL+80）',rows:[['範圍','x −685～−15、z +330～−112（約 6.4×5.5 m，扣冷熱池）'],['配筋（建議）','上下層 #4@20；濕區另做防水']]},
   fbase:{tag:'1a 基礎板',title:'臨路圍牆基礎板 t40（頂 GL+110）',rows:[['範圍','L 型（依地坪結構完成 +110）：沿圍牆 x −715～−505（寬 210）z −527～−1207；南端 z −365～−527 全寬至健身區西牆（x −415）'],['樹穴','健身區西牆旁 90 寬（z −527～−985）及熱池北側（z −215～−365）為樹穴，不設版'],['南端','熱池北側 z −215～−365 為植栽樹穴，不設版（圍牆以深梁跨越）'],['功能','無 RC 結構處之圍牆基礎；懸臂梯梯腳共用；有 RC 結構處圍牆坐該區板式基礎'],['配筋（建議）','上下層雙向 #5@20；圍牆下上層加 #5@20'],['說明','圍牆與健身區西牆之間為植栽區，不設版']]},
   pool:{tag:'1a 降板池',title:'冷池／熱池 降板（厚基礎版 t40）',rows:[['池底','GL+5（完成 GL+10）；池邊座台 GL+40'],['構造','池底厚基礎版 t40、池壁 T30 防水 RC（水密混凝土＋止水帶）'],['位置','冷池：三溫暖東南；熱池：西北（上方為泡澡區頂板，戶外階梯落點）']]},
   plant:{tag:'外構',title:'植栽區（無樓板）',rows:[['範圍','入口玄關與健身區之間，軸1～軸2（以軸2 獨立柱 C1 為界）'],['說明','不設結構樓板；屬景觀，不在本次 RC 範圍']]},
@@ -296,7 +299,7 @@ const I={
   ru:{tag:'1b 反樑',title:'停車區東緣反樑 RU 20x40（版上）',rows:[['功能','兼車擋，增加自由邊勁度'],['配筋','雙層 #4@20，上下 2-#5']]},
   deck:{tag:'1b 頂板',title:'停車區 PARKING GL+346（三溫暖頂，無樑版 t25）',rows:[['範圍','三溫暖頂（含泡澡區頂）；西側車庫開口 350 經折板接道路'],['載重（暫定）','D＝750（版 600＋面層 150）、L＝250 kgf/m²＋輪壓，技師確認'],['構造（建議）','無樑版 t25，雙層雙向 #4@15；自由邊（熱池北緣、三溫暖東緣、軸1 開口邊、牆端轉角）加強筋帶 #5@15、寬 100'],['範圍增修','北緣至 z −303 接梯頂平台；南緣牆頂 GL+550'],['說明','不設車擋、反樑、擋水；安全措施由裝修階段考量'],['待確認','排水坡度、防水層、牆端衝剪']]},
   curb:{tag:'1b 頂板',title:'平台擋水 10 cm',rows:[['說明','車擋高度依建築設計']]},
-  fndn:{tag:'1b 牆',title:'臨路圍牆 W9 T30（兼補強牆）',rows:[['位置','既有擋土牆內側 x −715～−685；車庫開口 350（z −40～+310）以北圍牆長 1167（至 z −1207）'],['頂高','開口北側 GL+566 → 北端 GL+430'],['開口','牆止於開口、無門楣；雙開同向收折拉門（另案）；開口下方牆頂＝停車區版面'],['構造','懸臂牆，座板式基礎（建物以北為條基 寬200）；建物側垂直筋 #5@15']]},
+  fndn:{tag:'1b 牆',title:'臨路圍牆 W9 T30（兼補強牆）',rows:[['位置','既有擋土牆內側 x −715～−685；車庫開口 350（z −40～+310）以北圍牆長 1167（至 z −1207）'],['頂高','開口北側 GL+566 → 北端 GL+430'],['開口','牆止於開口、無門楣；拉門 2 扇設牆內側、開啟收於北側牆後（另案）；開口下方牆頂＝停車區版面'],['構造','懸臂牆；有 RC 處坐該區板式基礎，無 RC 處坐 L 型基礎板（頂 GL+110）；建物側垂直筋 #5@15']]},
   exist:{tag:'既有',title:'既有擋土牆（修至路面高）',rows:[['說明','牆頂修至與道路坡面同高；車庫開口處由折板跨越'],['待確認','位置、厚度、現況待調查']]},
   fold:{tag:'1b 折板',title:'車庫折板 t20（開口版緣 → 路緣）',rows:[['構造（建議）','t20，雙層雙向 #4@15；一端錨入停車區版緣，一端座路緣'],['高程','GL+346 → 路緣約 GL+353（南）～+304（北）'],['待確認','路面高程實測後定折點']]},
   gate:{tag:'門窗扇',title:'車庫拉門 2 扇（示意）',rows:[['開口','淨寬 350，無門楣'],['門扇','180×2，扣重疊 5×2＝350；設於牆內側，開啟時收於北側牆後'],['軌道','上軌延伸至開口北側牆後約 1.85 m（z −40～−225，避開梯頂平台）'],['門高','220'],['說明','軌道、收折方式依門窗廠商']]},
@@ -313,6 +316,10 @@ const I={
   gln:{tag:'玻璃',title:'北窗 180x115（台度75）',rows:[['位置','D線，軸4～5間']]},
   roof:{tag:'屋面',title:'金屬屋頂量體 20 cm（垂直屋面）',rows:[['主屋脊','完成 GL+590；簷口 GL+402.8'],['入口屋脊','完成 GL+548.2（軸4，南北向）'],['量體底','主屋頂＝主斜樑包覆上緣（橫樑底）；入口＝入口鋼構底；其下為香杉企口板t12'],['簷口','斜邊50、東100、西40、入口三面50（自牆外緣）']]}
 };
+const DSN={"rcWall": {"s": "T20，垂直筋雙層 #4@20、水平 #4@25；開口兩側 135 內 #5@15", "d": 0.82, "c": "1.2D＋1.6L（屋架推力）；風吸反向 0.9D＋1.6W", "n": "面外懸臂承屋架推力；控制為窗側牆墩（集中推力）；牆底由板式基礎閉合"}, "slab": {"s": "板式基礎 t40，上下雙向 #5@20", "d": 0.28, "c": "1.2D＋1.6L", "n": "承 W1 牆底彎矩與拉力（閉合框架）；改板式基礎後由 0.93 降至此值"}, "wing": {"s": "T20，雙層 #4@20，牆端 4-#5", "d": 0.06, "c": "1.2D＋1.6L（HB-1 端反力）", "n": "面內扶壁承 HB-1 水平力"}, "c1": {"s": "30x20（柱面與牆齊平），4-#5，#3@10／15", "d": 0.04, "c": "1.2D＋1.6L", "n": "軸力小；面外由 D 線山牆側撐"}, "rb21": {"s": "20x72，上下 2-#5＋腰筋 2-#4，#3@15", "d": 0.17, "c": "1.2D＋1.6L（RS3＋ER 反力）", "n": "樑底降至玄關頂板底，與版一體"}, "rb22": {"s": "20x72，上下 2-#5，#3@15", "d": null, "c": "—", "n": "比照 RB2-1；承上方山牆楔形"}, "rbr": {"s": "H200x200x8x12（SN400B）", "d": 0.26, "c": "1.2D＋1.6L", "n": "窗上方弱軸跨越承 SB-7、8 推力"}, "rbw": {"s": "H200x200x8x12（SN400B）", "d": 0.26, "c": "1.2D＋1.6L", "n": "同 RB-R"}, "rbe": {"s": "□200x200x9（STKR400）", "d": 0.22, "c": "1.6W（牆面風壓）", "n": "兼落地窗過樑；撓度 L/955"}, "hb1": {"s": "□200x200x9（STKR400）", "d": 0.54, "c": "1.2D＋1.6L", "n": "承 SB-4、5 推力（雙向彎矩），端部入翼牆"}, "anchor": {"s": "M16 F1554 Gr36，埋深 25；牆頂 U 型筋 #3@15", "d": 0.6, "c": "0.9D＋1.6W（上拔）／1.2D＋1.6L（推力）", "n": "混凝土剪破無補強 0.81，以 U 型筋作錨栓補強筋後 0.05"}, "sb": {"s": "H200x100x5.5x8（SN400B）@135", "d": 0.39, "c": "1.2D＋1.6L；0.9D＋1.6W（LTB）", "n": "三鉸拱推力×1.12；控制為 SB-4（承 ER-R 反力）"}, "pur": {"s": "C125x50x20x3.2（SSC400）@90", "d": 0.46, "c": "1.2D＋1.6L＋維修集中", "n": "雙向彎矩；兼主斜樑側撐"}, "pur2": {"s": "2C125 背對背", "d": 0.7, "c": "1.2D＋1.6L＋維修集中", "n": "東側懸挑 110"}, "br": {"s": "R16 交叉＋花籃螺栓", "d": 0.45, "c": "1.6W（縱向風）", "n": "端跨水平斜撐"}, "err": {"s": "H150x150x7x10", "d": 0.39, "c": "1.2D＋1.6L", "n": "南端反力傳 SB-4"}, "er": {"s": "H150x75x5x7", "d": 0.08, "c": "1.2D＋1.6L", "n": ""}, "ep": {"s": "C150x50x20x3.2", "d": 0.51, "c": "1.2D＋1.6P", "n": "北側懸挑＋維修集中"}, "slabE": {"s": "板式基礎 t40，上下雙向 #5@20", "d": 0.27, "c": "服務載重（承載）", "n": "頂 GL+88；含 C1 柱下衝剪 0.03"}, "slabG": {"s": "板式基礎 t40，上下雙向 #5@20", "d": 0.35, "c": "服務載重（承載）", "n": "頂 GL+45；健身區西牆下板帶"}, "slabS": {"s": "板式基礎 t40，上下雙向 #5@20", "d": 0.29, "c": "服務載重（承載）", "n": "頂 GL+75；三溫暖外牆下板帶"}, "fbase": {"s": "L 型基礎板 t40，上下雙向 #5@20（頂 GL+110）", "d": 0.63, "c": "服務：0.7E＋H（傾倒）", "n": "臨路圍牆懸臂抗傾倒 FS＝2.38（≧1.5）；梯腳共用"}, "pool": {"s": "池底 t40，上下雙向 #5@20（水密）", "d": 0.02, "c": "1.6×水壓", "n": "配筋由最小量與水密控制"}, "lowW": {"s": "PW T30，雙層 #5@20（水密）", "d": 0.02, "c": "1.6×水壓", "n": "配筋由最小量與水密控制"}, "deckG": {"s": "無樑版 t18，雙層雙向 #4@15；開口邊 #5@15", "d": 0.47, "c": "1.2D＋1.6L", "n": "軸1 開口邊帶控制"}, "deck": {"s": "無樑版 t25，雙層雙向 #4@15；自由邊 #5@15", "d": 0.29, "c": "1.2D＋1.6L＋單輪 1.3 tf", "n": "自由邊帶（輪載於跨中）控制"}, "roofE": {"s": "t15，雙向 #4@20", "d": 0.06, "c": "1.2D＋1.6L", "n": "與 RB2-1、RB2-2、翼牆一體"}, "gymW": {"s": "T30，雙層 #4@20；平台以上 114 女兒牆", "d": 0.31, "c": "1.2D＋1.0L＋1.0E", "n": "南北向地震剪力主要由此牆承受"}, "sauW": {"s": "T20，雙層 #4@20／#4@25；南牆至 GL+550", "d": 0.2, "c": "1.0E（構件地震力）", "n": "版面以上 204 懸臂圍牆"}, "ax1": {"s": "T30，雙層 #4@20；開口 420 上方牆兼樑", "d": 0.48, "c": "服務載重（牆下板帶承載）", "n": "承 RB-W 及平台東緣；開口兩端集中載重"}, "fndn": {"s": "T30，建物側垂直 #5@15、路側 #4@20", "d": 0.48, "c": "1.0E＋1.6H＋懸臂梯 Mst", "n": "構件地震力 Fp＝SaD·Wp（保守）＋路側土壓；剪力 0.23"}, "stair": {"s": "鋸齒版 t15，上層 #4@15 錨入圍牆", "d": 0.14, "c": "1.2D＋1.6L", "n": "懸挑 90；荷重傳入圍牆"}};
+function dLvl(d){ return d==null?['未檢核',0x9aa4ad]:d<0.5?['充裕（<0.5）',0x2e9d57]:d<0.8?['適中（0.5～0.8）',0xe0b000]:d<=1?['接近上限（0.8～1.0）',0xf07c1a]:['超過（>1.0）',0xd32f2f]; }
+for(const k in DSN){ const o=DSN[k]; if(!I[k]) continue; I[k].dsn=o; const L=dLvl(o.d); I[k].rows=I[k].rows.filter(rw=>rw[0]!=='檢核');
+  I[k].rows=I[k].rows.concat([['<b>設計檢核</b>','結構計算書 R2'],['規格',o.s],['DCR',o.d==null?'—（'+L[0]+'）':`<b style="color:#${L[1].toString(16).padStart(6,'0')}">${o.d.toFixed(2)}</b>（${L[0]}）`],['控制載重組合',o.c],['設計考量',o.n||'—']]); }
 
 // ======================= 建模 =======================
 const w=10;
@@ -525,7 +532,7 @@ function setOp(v){ ['roof','ceil'].forEach(k=>{ const m=mat(k); m.opacity=v/100;
 opIn.oninput=()=>setOp(+opIn.value); setOp(35);
 const opRc=document.getElementById('oprc');
 function setRcOp(v){ ['rcF','rcW'].forEach(k=>{ const m=mat(k); m.opacity=v/100; m.transparent=v<100; m.depthWrite=v>=60; m.needsUpdate=true; }); document.getElementById('oprcv').textContent=v+'%'; }
-opRc.oninput=()=>setRcOp(+opRc.value); setRcOp(60);
+opRc.oninput=()=>setRcOp(+opRc.value); setRcOp(75);
 // ======================= 軸線、尺寸與高程標註（圖層 grid） =======================
 function tsprite(txt,h,col,bg){ const c=document.createElement('canvas'), g=c.getContext('2d'), fs=64;
   g.font=`bold ${fs}px "Microsoft JhengHei","微軟正黑體",sans-serif`; const w=Math.ceil(g.measureText(txt).width)+24;
@@ -637,6 +644,11 @@ const V={iso:{th:-0.75,ph:1.0,r:3300,t:[250,150,-330]},w:{th:-Math.PI/2,ph:1.25,
 function view_(k){const v=V[k]; sph.th=v.th; sph.ph=v.ph; sph.r=isMobile()&&k!=='in'?v.r*1.18:v.r; target.set(...(v.t||[280,280,-350])); upd();}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ view_(b.dataset.v); if(isMobile()) setLayCollapsed(true); });
 document.getElementById('steelOnly').onclick=()=>{endPath(); for(const k in groups) if(k!=='grid') setLayer(k,['ring','sb','purlin','brace','ent'].includes(k)); if(isMobile()) setLayCollapsed(true);};
+const chkMats={};
+function chkMat(c){ if(!chkMats[c]) chkMats[c]=new THREE.MeshStandardMaterial({color:c,roughness:0.6,metalness:0,side:THREE.DoubleSide}); return chkMats[c]; }
+document.getElementById('chkMode').onclick=()=>{endPath(); for(const k in groups) if(k!=='grid') setLayer(k,!['road','exist','glass','clad','ywood','ceil','roof'].includes(k));
+  pickables.forEach(m=>{ const o=m.userData.info&&m.userData.info.dsn; m.material= o? chkMat(dLvl(o.d)[1]) : dimMat; });
+  document.getElementById('dcrLeg').style.display='block'; if(isMobile()) setLayCollapsed(true); };
 document.getElementById('fdnOnly').onclick=()=>{endPath(); for(const k in groups) if(k!=='grid') setLayer(k,['rcF'].includes(k)); setRcOp(100); if(isMobile()) setLayCollapsed(true);};
 document.getElementById('rcOnly').onclick=()=>{endPath(); for(const k in groups) if(k!=='grid') setLayer(k,['exist','rcF','rcW'].includes(k)); if(isMobile()) setLayCollapsed(true);};
 document.getElementById('woodOnly').onclick=()=>{endPath(); for(const k in groups) if(k!=='grid') setLayer(k,['clad','ywood','ceil'].includes(k)); if(isMobile()) setLayCollapsed(true);};
@@ -645,7 +657,7 @@ const btnAll=document.getElementById('all');
 btnAll.onclick=()=>{endPath(); const on=btnAll.textContent==='全部顯示';
   for(const k in groups) if(k!=='grid') setLayer(k,on);
   btnAll.textContent=on?'全部關閉':'全部顯示'; if(on){opIn.value=35; setOp(35);} if(isMobile()&&on) setLayCollapsed(true);};
-['rcOnly','fdnOnly','steelOnly','woodOnly','finish'].forEach(id=>document.getElementById(id).addEventListener('click',()=>{btnAll.textContent='全部顯示';}));
+['rcOnly','fdnOnly','chkMode','steelOnly','woodOnly','finish'].forEach(id=>document.getElementById(id).addEventListener('click',()=>{btnAll.textContent='全部顯示';}));
 
 const ptrs=new Map();
 let drag=null, moved=false, pinchDist=0, pinchMid=null;
@@ -780,6 +792,7 @@ const SC={
    rows:[['構件','懸臂梯鋸齒版 t15（懸挑 90）錨入臨路圍牆；頂平台 117 接停車區版；冷熱池池底 t40、池壁 T30'],['設計考量','梯荷重由圍牆承受，梯腳座板式基礎'],['待確認','扶手（裝修階段）；池體防水系統']]}
  ]}
 };
+for(const g in SC) (SC[g].steps||[]).forEach(st=>{ if(st.rows) st.rows=st.rows.map(rw=>rw[0]==='檢核'?['檢核','詳「結構設計檢核」模式及構件卡（結構計算書 R2）']:rw); });
 const LABS={
  '車輛載重 → 停車區無樑版 t25 → 牆；健身區屋頂平台 t18':[[1,'<b>停車區</b>（三溫暖頂）<br>無樑版 t25'],[0,'<b>健身區屋頂平台</b><br>可上人，t18']],
  '牆 → 底板／厚基礎版（基礎待結構計算）':[[0,'<b>地樑＋擴大基腳</b><br>待結構計算後繪製；不採筏基']],
@@ -828,7 +841,7 @@ function showStep(){
   <p style="font-size:11px;color:#7b8794">箭頭：紅＝重力／推力；青＝風拔；橘＝轉換（樑→牆）；紫＝牆底與自重。數值詳《45號結構規劃概述》，正式數值以結構技師計算為準。</p>`;
   setInfoMin(false);
 }
-function endPath(){ if(timer){clearInterval(timer);timer=null;} cur=null; clearLabs(); pickables.forEach(m=>m.material=mat(m.userData.layer));
+function endPath(){ const lg=document.getElementById('dcrLeg'); if(lg) lg.style.display='none'; if(timer){clearInterval(timer);timer=null;} cur=null; clearLabs(); pickables.forEach(m=>m.material=mat(m.userData.layer));
   while(arrows.children.length) arrows.remove(arrows.children[0]); stepsEl.innerHTML=''; scnBox.querySelectorAll('button').forEach(b=>b.classList.remove('on'));
   for(const k in groups) groups[k].visible=lb.querySelector(`[data-k="${k}"]`).checked; home(); }
 document.getElementById('next').onclick=()=>{ if(!cur) startPath('G'); else { si=Math.min(si+1,SC[cur].steps.length-1); showStep(); } };
@@ -848,18 +861,18 @@ function home(){
   infoBarTitle.textContent='說明';
   btnInfoHome.style.display='none';
   infoBody.innerHTML=`<h2>說明</h2><table>
-<tr><td>依據</td><td>建築設計圖、原木構結構計算書（一版，木構廠商結構計算）；說明詳《45號結構規劃概述》</td></tr>
+<tr><td>依據</td><td>NS施工套繪 20261215、結構技師建議（板式基礎）；結構計算書（規劃階段）R2</td></tr>
 <tr><td>範圍</td><td>全棟 RC 構體（主屋、西側健身區／三溫暖／停車平台、玄關、戶外梯）＋主屋鋼構屋頂</td></tr>
-<tr><td>待確認</td><td>停車載重與車擋、地質資料、階梯起點高程、既有擋土牆現況；標「建議」者待結構技師計算確認</td></tr>
+<tr><td>待確認</td><td>停車載重、地質資料、路面實測、既有擋土牆現況；標「建議」者待結構技師計算確認</td></tr>
 <tr><td>單位</td><td>cm，模型 1:1；構件以結構技師簽證圖說為準</td></tr>
 <tr><td>系統</td><td>方案一：無張弦、無脊樑；推力由鋼環樑→RC 牆（A、C 線 T20 面外；軸1、軸10 T30）與入口翼牆（面內）承受</td></tr>
 <tr><td>主屋頂</td><td>SB H200x100 @135；橫樑 C125 沿坡@90（腹板垂直屋面；軸8～東簷口雙C）；端跨水平斜撐 BR；SB-2～6 北端止於環樑</td></tr>
 <tr><td>入口</td><td>軸2～6、屋脊軸4；斜樑、脊樑、橫樑頂底齊平（深15），藏於20cm金屬屋頂量體；谷樑底切齊主斜樑上緣</td></tr>
 <tr><td>木構</td><td>主斜樑、環樑花旗松包覆（完成後不見鋼構）；屋面底香杉企口板t12（主屋頂於橫樑下被主斜樑分割，入口整片連續，至屋頂邊緣）；簷口距牆50，金屬屋頂與主斜樑端面垂直屋面、同線無斜口；Y型木構純裝飾</td></tr>
 <tr><td>開口</td><td>東落地窗 570x約270（頂接RB-E包覆底）、東西三角窗、北窗 180x115</td></tr>
-<tr><td>檢核</td><td>初步檢討全部 DCR&lt;1：主屋 SB-4 約0.49、HB-1 0.55、橫樑 0.59、RC 牆 0.89；健身區屋頂平台開口邊版帶 0.56、停車區 0.25；簡支梯 0.77</td></tr>
+<tr><td>檢核</td><td>結構計算書 R2 全部 DCR&lt;1；較高者：開口牆墩 0.82、錨栓剪破（無補強）0.81、主屋牆 W1 0.76、東側懸挑 2C125 0.70、臨路圍牆基礎板傾倒 0.63。按「結構設計檢核」以顏色顯示</td></tr>
 <tr><td>鋼料</td><td>約6.15 t（逐項計重）</td></tr>
-<tr><td>操作</td><td>左側「操作」可切換圖層、視角、「力學分析」逐步檢視；點選構件看斷面與設計考量</td></tr>
+<tr><td>操作</td><td>左側「操作」可切換圖層、視角、「力學分析」逐步檢視；「結構設計檢核」依 DCR 上色；點選構件看規格、DCR、控制載重組合與設計考量</td></tr>
 </table><p style="font-size:12px;color:#52606d">點選任一構件可看斷面、檢核與設計考量。</p>`;
 }
 home();
@@ -873,5 +886,6 @@ function pick(e){
 }
 (function loop(){ renderer.render(scene,camera); updLabs(); requestAnimationFrame(loop); })();
 </script>
+<div id="dcrLeg" style="display:none;position:fixed;right:12px;bottom:12px;max-width:430px;z-index:20;background:rgba(255,255,255,.94);border:1px solid #ccd;border-radius:8px;padding:8px 10px;font:12px/1.6 sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15)"><b>結構設計檢核（DCR＝需求／容量，結構計算書 R2）</b><br><span style="color:#2e9d57">■</span> 充裕 &lt;0.5　<span style="color:#e0b000">■</span> 適中 0.5～0.8<br><span style="color:#f07c1a">■</span> 接近上限 0.8～1.0　<span style="color:#d32f2f">■</span> 超過 &gt;1.0　<span style="color:#9aa4ad">■</span> 未檢核<br><span style="color:#667">點選構件看規格、控制載重組合與設計考量；規劃階段手算，須經結構技師審查</span></div>
 </body>
 </html>
