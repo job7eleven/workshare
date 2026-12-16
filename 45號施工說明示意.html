@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>45號既有建物修繕工程 3D 施工說明示意（C_3.15）</title>
+<title>45號既有建物修繕工程 3D 施工說明示意（C_3.16）</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -57,6 +57,8 @@
   #hint{left:50%;transform:translateX(-50%);bottom:12px;padding:6px 10px;font-size:12px;color:#52606d;pointer-events:none;white-space:nowrap}
   input[type=range]{width:140px;vertical-align:middle}
   #labels{position:fixed;inset:0;pointer-events:none;z-index:5}
+  .secLab{position:fixed;left:0;top:0;will-change:transform;pointer-events:none;z-index:6;font:bold 12px "Microsoft JhengHei","微軟正黑體",sans-serif;color:#616161;background:rgba(255,255,255,.85);border:1px solid #bdbdbd;border-radius:4px;padding:1px 5px;white-space:nowrap}
+  .secLab.on{color:#fff;background:#424242;border-color:#212121;font-size:13px}
   .alab{position:absolute;transform:translate(8px,-50%);background:rgba(255,255,255,.93);border-left:3px solid #c62828;border-radius:3px;padding:3px 6px;font-size:11.5px;line-height:1.35;max-width:230px;box-shadow:0 1px 4px rgba(0,0,0,.18);color:#1f2933}
   .alab b{color:#c62828}
 
@@ -96,7 +98,7 @@ hr.sep{border:0;border-top:1px solid #c9cfd6;margin:10px 0 6px}
 
 <div id="lay" class="panel">
   <div id="lay-bar" class="panel-bar">
-    <span class="panel-bar-title" style="white-space:normal;line-height:1.35">45號既有建物修繕工程 3D 施工說明示意（C_3.15）<br><span style="font-weight:normal;font-size:12px;color:#52606d">操作</span></span>
+    <span class="panel-bar-title" style="white-space:normal;line-height:1.35">45號既有建物修繕工程 3D 施工說明示意（C_3.16）<br><span style="font-weight:normal;font-size:12px;color:#52606d">操作</span></span>
     <div class="bar-actions">
       <button id="btn-lay-hide" class="btn-toggle" type="button">收折 ✕</button>
     </div>
@@ -111,6 +113,9 @@ hr.sep{border:0;border-top:1px solid #c9cfd6;margin:10px 0 6px}
     <h3>透明度展示</h3>
     <div style="margin-top:4px">屋頂板 <input id="op" type="range" min="0" max="100" value="35"> <span id="opv">35%</span></div>
     <div style="margin-top:4px">RC構造 <input id="oprc" type="range" min="0" max="100" value="75"> <span id="oprcv">75%</span></div>
+    <h3>剖切</h3>
+    <div class="btns"><button id="secShow">隱藏剖切箭號</button><button id="secReset">剖切復原</button></div>
+    <div style="font-size:12px;color:#52606d;margin-top:4px">拖曳模型外圍灰色圓錐（東、西、南、北；「上」在西南角車庫旁）即可剖切，可同時作用；切口描邊，不透明構件另實心填色，透明度維持原設定。按住 Shift 拖曳可吸附軸線或主要高程。</div>
     <h3>視角</h3>
     <div class="btns">
       <button data-v="iso">西北等角</button><button data-v="s">南向</button><button data-v="n">北向</button>
@@ -135,7 +140,7 @@ hr.sep{border:0;border-top:1px solid #c9cfd6;margin:10px 0 6px}
   <div id="info-body"></div>
 </div>
 
-<div id="hint" class="panel">左鍵拖曳：旋轉｜右鍵拖曳：平移｜滾輪：縮放｜點選構件：顯示說明</div>
+<div id="hint" class="panel">左鍵拖曳：旋轉｜右鍵拖曳：平移｜滾輪：縮放｜點選構件：顯示說明｜拖曳灰色圓錐：剖切</div>
 <script>
 // ======================= 幾何參數（cm） =======================
 const G=135, HALF=365, K=2.27, FL=90, Z_RC=356, Z_RB=376, RF_TOP=568.15, RIDGE=590, Z_ENT=548.2;
@@ -623,9 +628,9 @@ btnInfoHome.onclick=e=>{ e.stopPropagation(); if(cur) endPath(); else home(); se
 
 function updateHint(){
   if(isMobile() || 'ontouchstart' in window){
-    hintEl.textContent='單指拖曳：旋轉｜雙指：縮放與平移｜點選構件：顯示說明';
+    hintEl.textContent='單指拖曳：旋轉｜雙指：縮放與平移｜點選構件：顯示說明｜拖曳灰色圓錐：剖切';
   } else {
-    hintEl.textContent='左鍵拖曳：旋轉｜右鍵拖曳：平移｜滾輪：縮放｜點選構件：顯示說明';
+    hintEl.textContent='左鍵拖曳：旋轉｜右鍵拖曳：平移｜滾輪：縮放｜點選構件：顯示說明｜拖曳灰色圓錐：剖切';
   }
 }
 updateHint();
@@ -888,10 +893,127 @@ function vis(o){ while(o){ if(o.visible===false) return false; o=o.parent; } ret
 function pick(e){
   mv.x=e.clientX/innerWidth*2-1; mv.y=-e.clientY/innerHeight*2+1; ray.setFromCamera(mv,camera);
   const cand=pickables.filter(m=>vis(m)&&m.material!==dimMat&&!(['roof','ceil','rcF','rcW'].includes(m.userData.layer)&&mat(m.userData.layer).opacity<0.5));
-  const hit=ray.intersectObjects(cand,false)[0];
+  const hit=ray.intersectObjects(cand,false).find(h=>SEC.D.every(d=>d.sg*(d.pos-h.point[d.ax])>=-0.5));
   if(hit) show(hit.object.userData.info); else if(cur) showStep(); else home();
 }
-(function loop(){ renderer.render(scene,camera); updLabs(); requestAnimationFrame(loop); })();
+// ======================= 剖切：東西南北＋上方圓錐 =======================
+renderer.localClippingEnabled=true;
+const SEC=(()=>{
+  scene.updateMatrixWorld(true);
+  const bb=new THREE.Box3(), tb=new THREE.Box3();
+  pickables.forEach(m=>{ if(m.userData.layer==='road') return; tb.setFromObject(m); m.userData.bb=tb.clone(); bb.union(tb); });
+  pickables.forEach(m=>{ if(!m.userData.bb) m.userData.bb=new THREE.Box3().setFromObject(m); });
+  const lo=bb.min.clone(), hi=bb.max.clone(), M=70, ctr=bb.getCenter(new THREE.Vector3());
+  const AX={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
+  // sg=+1：箭號在正向側，保留「≦ 剖切位置」；sg=-1：保留「≧ 剖切位置」
+  const D=[{k:'E',n:'東',ax:'x',sg:1},{k:'W',n:'西',ax:'x',sg:-1},{k:'S',n:'南',ax:'z',sg:1},{k:'N',n:'北',ax:'z',sg:-1},{k:'T',n:'上',ax:'y',sg:1}];
+  const PLANES=D.map(d=>{ d.home=d.sg>0?hi[d.ax]+M:lo[d.ax]-M; d.pos=d.home; return new THREE.Plane(AX[d.ax].clone().multiplyScalar(-d.sg),d.sg*d.pos); });
+  const act=d=>d.pos>lo[d.ax]+0.5&&d.pos<hi[d.ax]-0.5;
+  function setPos(d,v){
+    const op=D.find(o=>o.ax===d.ax&&o!==d);
+    if(d.sg>0){ v=Math.min(v,d.home); v=Math.max(v,op?op.pos+10:lo[d.ax]); } else { v=Math.max(v,d.home); v=Math.min(v,op?op.pos-10:hi[d.ax]); }
+    d.pos=Math.round(v); PLANES[D.indexOf(d)].constant=d.sg*d.pos; dirty=true;
+  }
+  // ---- 材質：全部加剖切面（標註層 grid 除外） ----
+  const SKIP=['grid'];
+  function clipAll(){ for(const k in groups){ if(SKIP.includes(k)) continue; groups[k].traverse(o=>{ const m=o.material; if(m&&!m.__sec){ m.clippingPlanes=PLANES; m.__sec=true; m.needsUpdate=true; } }); } }
+  // ---- 被剖構件取消半透明 ----
+  const opqC=new Map();
+  function opq(m){ let o=opqC.get(m); if(!o){ o=m.clone(); o.transparent=false; o.opacity=1; o.depthWrite=true; o.clippingPlanes=PLANES; o.__sec=true; o.__orig=m; opqC.set(m,o);} return o; }
+  const isCut=m=>{ const b=m.userData.bb; return D.some(d=>act(d)&&d.pos>b.min[d.ax]+0.01&&d.pos<b.max[d.ax]-0.01); };
+  // ---- 切口實心填色（背面平塗） ----
+  function sVol(g){ const p=g.attributes.position, ix=g.index, n=ix?ix.count:p.count, a=new THREE.Vector3(), b=new THREE.Vector3(), c=new THREE.Vector3(); let v=0;
+    for(let i=0;i<n;i+=3){ const i0=ix?ix.getX(i):i, i1=ix?ix.getX(i+1):i+1, i2=ix?ix.getX(i+2):i+2;
+      a.fromBufferAttribute(p,i0); b.fromBufferAttribute(p,i1); c.fromBufferAttribute(p,i2); v+=a.dot(b.cross(c)); } return v/6; }
+  const capM={};
+  function capMat(layer,side){ const key=layer+side; if(!capM[key]){ const col=new THREE.Color(LAYERS[layer].color).multiplyScalar(0.72);
+    capM[key]=new THREE.MeshBasicMaterial({color:col,side,clippingPlanes:PLANES,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}); capM[key].__sec=true; } return capM[key]; }
+  const NOCAP=['glass','grid','road'];
+  pickables.forEach(m=>{ const L=m.userData.layer; if(NOCAP.includes(L)) return; const v=sVol(m.geometry);
+    if(Math.abs(v)<1e-3) return; const cap=new THREE.Mesh(m.geometry,capMat(L,v>0?THREE.BackSide:THREE.FrontSide));
+    cap.raycast=()=>{}; cap.visible=false; cap.renderOrder=1; m.add(cap); m.userData.cap=cap; });
+  // ---- 切口邊緣線 ----
+  const edgeObjs=D.map((d,i)=>{ const others=PLANES.filter((_,j)=>j!==i);
+    const l=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x111111,clippingPlanes:others}));
+    l.renderOrder=5; l.frustumCulled=false; scene.add(l); return l; });
+  function wv(m){ if(m.userData.wv) return m.userData.wv; const g=m.geometry, p=g.attributes.position, ix=g.index, n=ix?ix.count:p.count, out=new Float32Array(n*3), v=new THREE.Vector3();
+    for(let i=0;i<n;i++){ v.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(m.matrixWorld); out[i*3]=v.x; out[i*3+1]=v.y; out[i*3+2]=v.z; } return m.userData.wv=out; }
+  const AI={x:0,y:1,z:2};
+  function rebuild(){
+    D.forEach((d,i)=>{ const seg=[]; if(act(d)){ const a=AI[d.ax];
+      pickables.forEach(m=>{ if(!vis(m)||m.material===dimMat||m.userData.layer==='road') return; const b=m.userData.bb; if(!(d.pos>b.min[d.ax]&&d.pos<b.max[d.ax])) return;
+        const w=wv(m);
+        for(let t=0;t<w.length;t+=9){ const pts=[];
+          for(let e=0;e<3;e++){ const p=t+e*3, q=t+((e+1)%3)*3, s0=w[p+a]-d.pos, s1=w[q+a]-d.pos;
+            if((s0<0&&s1>=0)||(s0>=0&&s1<0)){ const f=s0/(s0-s1); pts.push(w[p]+(w[q]-w[p])*f, w[p+1]+(w[q+1]-w[p+1])*f, w[p+2]+(w[q+2]-w[p+2])*f); } }
+          if(pts.length===6) seg.push(...pts); } }); }
+      const g=edgeObjs[i].geometry; g.setAttribute('position',new THREE.Float32BufferAttribute(seg,3)); g.computeBoundingSphere(); edgeObjs[i].visible=seg.length>0; });
+  }
+  // ---- 箭號 ----
+  const gz=new THREE.Group(); scene.add(gz);
+  const COL=0x9e9e9e, COLA=0x424242, gH=[];
+  const outl=[];
+  D.forEach(d=>{
+    const g=new THREE.Group(), mat_=new THREE.MeshBasicMaterial({color:COL,depthTest:false,depthWrite:false,transparent:true,opacity:0.55});
+    const cone=new THREE.Mesh(new THREE.ConeGeometry(30,80,24).translate(0,-40,0),mat_);
+    const hit=new THREE.Mesh(new THREE.SphereGeometry(60,12,8).translate(0,-45,0),new THREE.MeshBasicMaterial({visible:false}));
+    cone.renderOrder=1000; g.add(cone,hit);
+    const dir=AX[d.ax].clone().multiplyScalar(-d.sg); g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+    hit.userData.d=d; gH.push(hit); d.g=g; d.mat=mat_; gz.add(g);
+    // 剖切面外框
+    const lab=document.createElement('div'); lab.className='secLab'; document.body.appendChild(lab); d.lab=lab;
+  });
+  function place(){ D.forEach(d=>{ const p=ctr.clone(); if(d.ax!=='y') p.y=hi.y+60; else { p.x=lo.x-90; p.z=hi.z+90; } p[d.ax]=d.pos; d.g.position.copy(p);
+      const a=act(d); d.mat.color.setHex(a?COLA:COL); d.mat.opacity=a?0.8:0.55;
+  }); }
+  // ---- 位置讀數 ----
+  const AXL=[...Array(10)].map((_,i)=>[String(i+1),ax(i+1)]), ZL=[['A',zA],['B',zB],['C',zC],['D',zD]];
+  const near=(arr,v)=>arr.reduce((b,c)=>Math.abs(c[1]-v)<Math.abs(b[1]-v)?c:b);
+  function txt(d){ const v=d.pos;
+    if(d.ax==='y') return `${d.n}剖 GL${v>=0?'+':''}${v}`;
+    if(d.ax==='x'){ const [n,x]=near(AXL,v), r=v-x; return `${d.n}剖 軸${n}${r===0?'':(r>0?' 東'+r:' 西'+(-r))}`; }
+    const [n,z]=near(ZL,v), r=v-z; return `${d.n}剖 ${n}線${r===0?'':(r<0?' 北'+(-r):' 南'+r)}`; }
+  const tmpV=new THREE.Vector3();
+  function labs(){ D.forEach(d=>{ const a=act(d); const p=tmpV.copy(d.g.position).addScaledVector(AX[d.ax],d.sg*(d.ax==='y'?90:110)).project(camera);
+      const sh=!(p.z>1||!SEC.show); if(d.lab.__sh!==sh){ d.lab.style.display=sh?'block':'none'; d.lab.__sh=sh; } if(!sh) return;
+      const t=a?txt(d):d.n; if(d.lab.__t!==t){ d.lab.textContent=t; d.lab.__t=t; } if(d.lab.__a!==a){ d.lab.classList.toggle('on',a); d.lab.__a=a; }
+      d.lab.style.transform=`translate3d(${Math.round((p.x+1)/2*innerWidth)}px,${Math.round((1-p.y)/2*innerHeight)}px,0) translate(-50%,-50%)`; }); }
+  // ---- 拖曳 ----
+  const rc=new THREE.Raycaster(), mv2=new THREE.Vector2(); let sd=null, dirty=true, fr=0;
+  function rayAt(e){ mv2.x=e.clientX/innerWidth*2-1; mv2.y=-e.clientY/innerHeight*2+1; rc.setFromCamera(mv2,camera); return rc.ray; }
+  function hitG(e){ if(!SEC.show) return null; rayAt(e); const h=rc.intersectObjects(gH,false)[0]; return h?h.object.userData.d:null; }
+  function axisT(d,ray){ const u=AX[d.ax], p0=sd.p0, w0=p0.clone().sub(ray.origin), b=u.dot(ray.direction), dd=u.dot(w0), ee=ray.direction.dot(w0), den=1-b*b;
+    if(den<1e-3) return null; return (b*ee-dd)/den; }
+  const SNAP={x:AXL.map(a=>a[1]),z:ZL.map(a=>a[1]),y:[0,45,90,150,346,354,376,403,548,590]};
+  const cvs=renderer.domElement;
+  cvs.addEventListener('pointerdown',e=>{ if(!e.isPrimary) return; const d=hitG(e); if(!d) return;
+    e.stopImmediatePropagation(); e.preventDefault(); try{cvs.setPointerCapture(e.pointerId);}catch(_){}
+    sd={d,id:e.pointerId,p0:d.g.position.clone(),start:d.pos,y0:e.clientY,t0:null}; sd.t0=axisT(d,rayAt(e)); cvs.style.cursor='grabbing'; },{capture:true});
+  cvs.addEventListener('pointermove',e=>{
+    if(sd&&e.pointerId===sd.id){ e.stopImmediatePropagation(); const t=axisT(sd.d,rayAt(e)); let v;
+      if(t!==null&&sd.t0!==null) v=sd.start+(t-sd.t0); else v=sd.start+(sd.y0-e.clientY)*sph.r/900*(sd.d.ax==='y'?1:-sd.d.sg);
+      if(e.shiftKey){ const s=SNAP[sd.d.ax].reduce((b,c)=>Math.abs(c-v)<Math.abs(b-v)?c:b); if(Math.abs(s-v)<40) v=s; }
+      setPos(sd.d,v); return; }
+    if(e.pointerType==='mouse'&&!e.buttons) cvs.style.cursor=hitG(e)?'grab':''; },{capture:true});
+  const end=e=>{ if(sd&&e.pointerId===sd.id){ e.stopImmediatePropagation(); sd=null; cvs.style.cursor=''; } };
+  cvs.addEventListener('pointerup',end,{capture:true}); cvs.addEventListener('pointercancel',end,{capture:true});
+  function frame(){
+    clipAll();
+    const any=D.some(act);
+    pickables.forEach(m=>{ const c=any&&isCut(m), L=m.userData.layer, mt=m.material;
+      if(mt.__orig) m.material=mt.__orig;
+      if(m.userData.cap) m.userData.cap.visible=c&&m.material!==dimMat&&!m.material.transparent; });
+    if(dirty||(any&&++fr%20===0)){ rebuild(); dirty=false; }
+    place(); gz.visible=SEC.show;
+  }
+  function reset(){ D.forEach(d=>setPos(d,d.home)); }
+  function inUse(){ return D.some(act); }
+  return {frame,reset,inUse,D,setPos,labs,show:true};
+})();
+document.getElementById('secReset').onclick=()=>SEC.reset();
+document.getElementById('secShow').onclick=e=>{ SEC.show=!SEC.show; e.target.textContent=SEC.show?'隱藏剖切箭號':'顯示剖切箭號'; };
+
+(function loop(){ SEC.frame(); renderer.render(scene,camera); updLabs(); SEC.labs(); requestAnimationFrame(loop); })();
 </script>
 <div id="dcrLeg" style="display:none;position:fixed;right:12px;bottom:12px;max-width:430px;z-index:20;background:rgba(255,255,255,.94);border:1px solid #ccd;border-radius:8px;padding:8px 10px;font:12px/1.6 sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.15)"><b>結構設計檢核（DCR＝需求／容量，結構計算書 R4）</b><br><span style="color:#2e9d57">■</span> 充裕 &lt;0.5　<span style="color:#e0b000">■</span> 適中 0.5～0.8<br><span style="color:#f07c1a">■</span> 接近上限 0.8～1.0　<span style="color:#d32f2f">■</span> 超過 &gt;1.0　<span style="color:#9aa4ad">■</span> 未檢核<br><span style="color:#667">點選構件看規格、控制載重組合與設計考量；規劃階段手算，須經結構技師審查</span></div>
 </body>
